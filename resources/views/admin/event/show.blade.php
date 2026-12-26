@@ -6,169 +6,180 @@
                     <span>{{ session('success') }}</span>
                 </div>
             </div>
-
             <script>
-                setTimeout(() => {
-                    document.querySelector('.toast')?.remove()
-                }, 3000)
+                setTimeout(() => document.querySelector('.toast')?.remove(), 3000)
             </script>
         @endif
+
+        @if ($errors->any())
+            <div class="alert alert-error mb-4">
+                <span>{{ $errors->first() }}</span>
+            </div>
+        @endif
+
+        <div class="card bg-base-100 shadow-sm">
+            <div class="card-body space-y-4">
+                <h2 class="card-title text-2xl mb-2">Detail Event</h2>
+
+                <div>
+                    <label class="label font-semibold">Judul Event</label>
+                    <input type="text" class="input w-full" value="{{ $event->judul }}" disabled>
+                </div>
+
+                <div>
+                    <label class="label font-semibold">Deskripsi</label>
+                    <textarea class="textarea h-24 w-full" disabled>{{ $event->deskripsi }}</textarea>
+                </div>
+
+                <div>
+                    <label class="label font-semibold">Tanggal & Waktu</label>
+                    <input type="datetime-local" class="input w-full" value="{{ $event->tanggal_waktu->format('Y-m-d\TH:i') }}" disabled>
+                </div>
+
+                <div>
+                    <label class="label font-semibold">Lokasi</label>
+                    <input type="text" class="input w-full" value="{{ $event->lokasi }}" disabled>
+                </div>
+
+                <div>
+                    <label class="label font-semibold">Kategori</label>
+                    <select class="select w-full" disabled>
+                        @foreach ($categories as $category)
+                            <option @selected($category->id == $event->kategori_id)>{{ $category->nama }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                @if ($event->gambar)
+                    <div>
+                        <label class="label font-semibold">Preview Gambar</label>
+                        <img src="{{ asset($event->gambar) }}" alt="Preview" class="max-w-sm rounded-lg">
+                    </div>
+                @endif
+            </div>
+        </div>
+
         <div class="mt-10">
             <div class="flex">
                 <h1 class="text-3xl font-semibold mb-4">List Ticket</h1>
                 <button onclick="add_ticket_modal.showModal()" class="btn btn-primary ml-auto">Tambah Ticket</button>
             </div>
+
             <div class="overflow-x-auto rounded-box bg-white p-5 shadow-xs">
                 <table class="table">
                     <thead>
                         <tr>
                             <th>No</th>
-                            <th class="w-1/3">tipe</th>
+                            <th class="w-1/3">Tipe</th>
                             <th>Harga</th>
                             <th>Stok</th>
                             <th>Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse ($tickets as $index => $ticket)
+                        @forelse ($tickets as $ticket)
                             <tr>
-                                <th>{{ $index + 1 }}</th>
+                                <th>{{ $loop->iteration }}</th>
                                 <td>{{ $ticket->tipe }}</td>
                                 <td>{{ $ticket->harga }}</td>
                                 <td>{{ $ticket->stok }}</td>
                                 <td>
                                     <button class="btn btn-sm btn-primary mr-2" onclick="openEditModal(this)"
                                         data-id="{{ $ticket->id }}" data-tipe="{{ $ticket->tipe }}"
-                                        data-harga="{{ $ticket->harga }}"
-                                        data-stok="{{ $ticket->stok }}">Edit</button>
+                                        data-harga="{{ $ticket->harga }}" data-stok="{{ $ticket->stok }}">Edit</button>
                                     <button class="btn btn-sm bg-red-500 text-white" onclick="openDeleteModal(this)"
                                         data-id="{{ $ticket->id }}">Hapus</button>
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="text-center">Tidak ada ticket tersedia.</td>
+                                <td colspan="5" class="text-center">Tidak ada ticket tersedia.</td>
                             </tr>
                         @endforelse
                     </tbody>
                 </table>
             </div>
         </div>
-        <div class="card bg-base-100 shadow-sm">
-            <div class="card-body">
-                <h2 class="card-title text-2xl mb-6">Detail Event</h2>
-
-                <form id="eventForm" class="space-y-4" method="post"
-                    action="{{ route('admin.events.update', $event->id) }}" enctype="multipart/form-data">
-                    @csrf
-                    @method('PUT')
-                    <!-- Nama Event -->
-                    <div class="form-control">
-                        <label class="label">
-                            <span class="label-text font-semibold">Judul Event</span>
-                        </label>
-                        <input type="text" name="judul" placeholder="Contoh: Konser Musik Rock"
-                            class="input input-bordered w-full" value="{{ $event->judul }}" disabled required />
-                    </div>
-
-                    <!-- Deskripsi -->
-                    <div class="form-control">
-                        <label class="label">
-                            <span class="label-text font-semibold">Deskripsi</span>
-                        </label>
-                        <br>
-                        <textarea name="deskripsi" placeholder="Deskripsi lengkap tentang event..."
-                            class="textarea textarea-bordered h-24 w-full" disabled required>{{ $event->deskripsi }}</textarea>
-                    </div>
-
-                    <!-- Tanggal & Waktu -->
-                    <div class="form-control">
-                        <label class="label">
-                            <span class="label-text font-semibold">Tanggal & Waktu</span>
-                        </label>
-                        <input type="datetime-local" name="tanggal_waktu" class="input input-bordered w-full"
-                            value="{{ $event->tanggal_waktu->format('Y-m-d\TH:i') }}" disabled required />
-                    </div>
-
-                    <!-- Lokasi -->
-                    <div class="form-control">
-                        <label class="label">
-                            <span class="label-text font-semibold">Lokasi</span>
-                        </label>
-                        <input type="text" name="lokasi" placeholder="Contoh: Stadion Utama"
-                            class="input input-bordered w-full" value="{{ $event->lokasi }}" disabled required />
-                    </div>
-
-                    <!-- Kategori -->
-                    <div class="form-control">
-                        <label class="label">
-                            <span class="label-text font-semibold">Kategori</span>
-                        </label>
-                        <select name="kategori_id" class="select select-bordered w-full" required disabled>
-                            <option value="" disabled selected>Pilih Kategori</option>
-                            @foreach ($categories as $category)
-                                <option value="{{ $category->id }}"
-                                    {{ $category->id == $event->kategori_id ? 'selected' : '' }}>
-                                    {{ $category->nama }}
-                                </option>
-                            @endforeach
-
-                        </select>
-                    </div>
-
-                    <!-- Upload Gambar -->
-                    <div class="form-control">
-                        <label class="label">
-                            <span class="label-text font-semibold">Gambar Event</span>
-                        </label>
-                        <input type="file" name="gambar" accept="image/*"
-                            class="file-input file-input-bordered w-full" disabled />
-                        <label class="label">
-                            <span class="label-text-alt">Format: JPG, PNG, max 5MB</span>
-                        </label>
-                    </div>
-
-                    <!-- Preview Gambar -->
-                    <div id="imagePreview" class="overflow-hidden {{ $event->gambar ? '' : 'hidden' }}">
-                        <label class="label">
-                            <span class="label-text font-semibold">Preview Gambar</span>
-                        </label>
-                        <br>
-                        <div class="avatar max-w-sm">
-                            <div class="w-full rounded-lg">
-                                @if ($event->gambar)
-                                    <img id="previewImg" src="{{ asset($event->gambar) }}"
-                                        alt="Preview">
-                                @else
-                                    <img id="previewImg" src="" alt="Preview">
-                                @endif
-                            </div>
-                        </div>
-                    </div>
-                </form>
-            </div>
-        </div>
     </div>
 
+    <dialog id="add_ticket_modal" class="modal">
+        <form method="POST" action="{{ route('admin.tickets.store') }}" class="modal-box">
+            @csrf
+            <input type="hidden" name="event_id" value="{{ $event->id }}">
+            <h3 class="text-lg font-bold mb-4">Tambah Ticket</h3>
+
+            <label class="label font-semibold">Tipe Ticket</label>
+            <select name="tipe" class="select w-full mb-4" required>
+                <option value="" disabled selected>Pilih Tipe Ticket</option>
+                <option value="reguler">Regular</option>
+                <option value="premium">Premium</option>
+            </select>
+
+            <label class="label font-semibold">Harga</label>
+            <input type="number" name="harga" min="0" class="input w-full mb-4" required>
+
+            <label class="label font-semibold">Stok</label>
+            <input type="number" name="stok" min="0" class="input w-full" required>
+
+            <div class="modal-action">
+                <button class="btn btn-primary" type="submit">Tambah</button>
+                <button class="btn" type="reset" onclick="add_ticket_modal.close()">Batal</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="edit_ticket_modal" class="modal">
+        <form method="POST" class="modal-box">
+            @csrf
+            @method('PUT')
+            <h3 class="text-lg font-bold mb-4">Edit Ticket</h3>
+
+            <label class="label font-semibold">Tipe Ticket</label>
+            <select name="tipe" id="edit_tipe" class="select w-full mb-4" required>
+                <option value="reguler">Regular</option>
+                <option value="premium">Premium</option>
+            </select>
+
+            <label class="label font-semibold">Harga</label>
+            <input type="number" name="harga" id="edit_harga" min="0" step="any" class="input w-full mb-4" required>
+
+            <label class="label font-semibold">Stok</label>
+            <input type="number" name="stok" id="edit_stok" min="0" class="input w-full" required>
+
+            <div class="modal-action">
+                <button class="btn btn-primary" type="submit">Simpan</button>
+                <button class="btn" type="reset" onclick="edit_ticket_modal.close()">Batal</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="delete_modal" class="modal">
+        <form method="POST" class="modal-box">
+            @csrf
+            @method('DELETE')
+            <h3 class="text-lg font-bold mb-4">Hapus Ticket</h3>
+            <p>Apakah Anda yakin ingin menghapus ticket ini?</p>
+
+            <div class="modal-action">
+                <button class="btn btn-primary" type="submit">Hapus</button>
+                <button class="btn" type="button" onclick="delete_modal.close()">Batal</button>
+            </div>
+        </form>
+    </dialog>
+
     <script>
-        const form = document.getElementById('eventForm');
-        const fileInput = form.querySelector('input[type="file"]');
-        const imagePreview = document.getElementById('imagePreview');
-        const previewImg = document.getElementById('previewImg');
-        const successAlert = document.getElementById('successAlert');
+        function openEditModal(button) {
+            const { id, tipe, harga, stok } = button.dataset;
+            document.querySelector('#edit_ticket_modal form').action = `/admin/tickets/${id}`;
+            document.getElementById('edit_tipe').value = tipe;
+            document.getElementById('edit_harga').value = harga;
+            document.getElementById('edit_stok').value = stok;
+            edit_ticket_modal.showModal();
+        }
 
-        // Preview gambar saat dipilih
-        fileInput.addEventListener('change', function(e) {
-            const file = e.target.files[0];
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    previewImg.src = e.target.result;
-                    imagePreview.classList.remove('hidden');
-                };
-                reader.readAsDataURL(file);
-            }
-        });
-
+        function openDeleteModal(button) {
+            document.querySelector('#delete_modal form').action = `/admin/tickets/${button.dataset.id}`;
+            delete_modal.showModal();
+        }
     </script>
 </x-layouts.admin>
