@@ -4,7 +4,6 @@ namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
 use App\Models\Event;
-use Illuminate\Http\Request;
 
 class EventController extends Controller
 {
@@ -12,6 +11,6 @@ class EventController extends Controller
     {
         $event->load(['tikets', 'kategori', 'user']);
 
-        return view('events.show', compact('event'));
+        return view('admin.event.show', compact('event'));
     }
 }

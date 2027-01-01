@@ -15,11 +15,18 @@
       <div class="lg:col-span-2">
         <div class="card bg-base-100 shadow">
           <figure>
-            <img src="{{ $event->gambar
-      ? asset($event->gambar)
-      : 'https://img.daisyui.com/images/stock/photo-1606107557195-0e29a4b5b4aa.webp'
-  }}" alt="{{ $event->judul }}" class="w-full h-96 object-cover" />
-          </figure>
+    @if ($event->gambar && file_exists(public_path($event->gambar)))
+        <img
+            src="{{ asset($event->gambar) }}"
+            alt="{{ $event->judul }}"
+            class="w-full h-96 object-cover"
+        />
+    @else
+        <div class="w-full h-96 flex items-center justify-center bg-gray-100 text-gray-500">
+            Gambar event belum tersedia
+        </div>
+    @endif
+</figure>
           <div class="card-body">
             <div class="flex justify-between items-start gap-4">
               <div>
@@ -174,7 +181,9 @@
       summaryItemsEl.textContent = totalQty;
       summaryTotalEl.textContent = formatRupiah(totalPrice);
       selectedListEl.innerHTML = selectedHtml || '<p class="text-gray-500">Belum ada tiket dipilih</p>';
-      checkoutButton.disabled = totalQty === 0;
+      if (checkoutButton) {
+    checkoutButton.disabled = totalQty === 0;
+}
     }
 
     // Wire up plus/minus buttons and manual input
@@ -255,7 +264,52 @@
     }
 
     // init
-    updateSummary();
+
+    document.getElementById('confirmCheckout').addEventListener('click', async () => {
+      const btn = document.getElementById('confirmCheckout');
+      btn.setAttribute('disabled', 'disabled');
+      btn.textContent = 'Memproses...';
+
+      // gather items
+      const items = [];
+      Object.values(tickets).forEach(t => {
+        const qty = Number(document.getElementById('qty-' + t.id).value || 0);
+        if (qty > 0) items.push({ tiket_id: t.id, jumlah: qty });
+      });
+
+      if (items.length === 0) {
+        alert('Tidak ada tiket dipilih');
+        btn.removeAttribute('disabled');
+        btn.textContent = 'Konfirmasi (placeholder)';
+        return;
+      }
+
+      try {
+        const res = await fetch("{{ route('orders.store') }}", {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+          },
+          body: JSON.stringify({ event_id: {{ $event->id }}, items })
+        });
+
+        if (!res.ok) {
+          const text = await res.text();
+          throw new Error(text || 'Gagal membuat pesanan');
+        }
+
+        const data = await res.json();
+        // redirect to orders list
+        window.location.href = data.redirect || '{{ route('orders.index') }}';
+      } catch (err) {
+        console.log(err);
+        alert('Terjadi kesalahan saat memproses pesanan: ' + err.message);
+        btn.removeAttribute('disabled');
+        btn.textContent = 'Konfirmasi (placeholder)';
+      }
+    });
     }) ();
   </script>
 </x-layouts.app>

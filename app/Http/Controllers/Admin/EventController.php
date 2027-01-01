@@ -1,3 +1,4 @@
+
 <?php
 
 namespace App\Http\Controllers\Admin;
@@ -13,10 +14,10 @@ class EventController extends Controller
      * Display a listing of the resource.
      */
     public function index()
-{
-	$events = Event::all();
-	return view('admin.event.index', compact('events'));
-}
+    {
+        $events = Event::all();
+        return view('admin.event.index', compact('events'));
+    }
 
     /**
      * Show the form for creating a new resource.
@@ -105,7 +106,9 @@ class EventController extends Controller
 
             return redirect()->route('admin.events.index')->with('success', 'Event berhasil diperbarui.');
         } catch (\Exception $e) {
-            return redirect()->back()->withErrors(['error' => 'Terjadi kesalahan saat memperbarui event: ' . $e->getMessage()]);
+            return redirect()->back()->withErrors([
+                'error' => 'Terjadi kesalahan saat memperbarui event: ' . $e->getMessage()
+            ]);
         }
     }
 
